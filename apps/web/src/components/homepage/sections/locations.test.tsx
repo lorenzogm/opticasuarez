@@ -58,5 +58,11 @@ describe("Locations", () => {
         .getByRole("link", { name: "centro@opticasuarezjaen.es" })
         .getAttribute("href")
     ).toBe("mailto:centro@opticasuarezjaen.es");
+    expect(
+      screen.getByRole("link", { name: "Óptica Bulevar" }).getAttribute("href")
+    ).toBe("/bulevar");
+    expect(
+      screen.getByRole("link", { name: "Óptica Centro" }).getAttribute("href")
+    ).toBe("/centro");
   });
 });
