@@ -40,11 +40,13 @@ const locations = {
     name: "Óptica Suárez Centro",
     address: "Paseo de la Estación 12, Jaén (23003-Jaén)",
     email: "centro@opticasuarezjaen.es",
+    phone: "953 223 180",
   },
   bulevar: {
     name: "Óptica Suárez Bulevar",
     address: "Calle Canarias 6, Jaén (23009 - Jaén)",
     email: "bulevar@opticasuarezjaen.es",
+    phone: "953 093 062",
   },
 };
 
@@ -54,9 +56,19 @@ const periods = {
 };
 
 export async function sendBookingEmails(bookingDetails: BookingDetails) {
+  const selectedLocation =
+    bookingDetails.location === "centro" ||
+    bookingDetails.location === "bulevar"
+      ? locations[bookingDetails.location]
+      : null;
+  if (!(resend && selectedLocation)) {
+    return {
+      success: false,
+      error: "No se ha podido enviar la solicitud. Contacta con la óptica.",
+    };
+  }
+
   try {
-    const selectedLocation =
-      locations[bookingDetails.location as keyof typeof locations];
     const selectedDate = new Date(bookingDetails.date);
 
     const formatDate = (date: Date) =>
@@ -69,15 +81,15 @@ export async function sendBookingEmails(bookingDetails: BookingDetails) {
 
     // Email content for Óptica Suárez
     const opticaEmailContent = `
-Nueva cita reservada en Óptica Suárez
+Nueva solicitud de cita en Óptica Suárez
 
-Detalles de la cita:
+Detalles de la solicitud (pendiente de disponibilidad y confirmación):
 - Tipo de servicio: ${appointmentTypes[bookingDetails.appointmentType as keyof typeof appointmentTypes]}
 - Duración: ${appointmentDurations[bookingDetails.appointmentType as keyof typeof appointmentDurations]}
-- Centro: ${selectedLocation?.name || "No especificado"}
-- Dirección: ${selectedLocation?.address || ""}
-- Fecha: ${formatDate(selectedDate)}
-- Horario: ${periods[bookingDetails.period as keyof typeof periods] || bookingDetails.period}
+- Centro: ${selectedLocation.name}
+- Dirección: ${selectedLocation.address}
+- Fecha preferida: ${formatDate(selectedDate)}
+- Franja preferida: ${periods[bookingDetails.period as keyof typeof periods] || bookingDetails.period}
 
 Datos del cliente:
 - Nombre: ${bookingDetails.name}
@@ -86,68 +98,65 @@ Datos del cliente:
 - Email: ${bookingDetails.email}
 ${bookingDetails.observations ? `- Observaciones: ${bookingDetails.observations}` : ""}
 
-Reserva realizada el: ${new Date().toLocaleString("es-ES")}
+Solicitud realizada el: ${new Date().toLocaleString("es-ES")}
     `;
 
     // Email content for the customer
     const customerEmailContent = `
-¡Gracias por tu reserva en Óptica Suárez!
+¡Gracias por tu solicitud de cita en Óptica Suárez!
 
 Hola ${bookingDetails.name},
 
-Tu cita ha sido confirmada exitosamente. Aquí tienes los detalles:
+Hemos recibido tu solicitud. La fecha y la franja elegidas están sujetas a disponibilidad y no son una cita confirmada. Te contactaremos por teléfono, WhatsApp o email para concretar y confirmar la cita exacta.
 
-Detalles de tu cita:
+Detalles de tu solicitud:
 - Tipo de servicio: ${appointmentTypes[bookingDetails.appointmentType as keyof typeof appointmentTypes]}
-- Centro: ${selectedLocation?.name || "No especificado"}
-- Dirección: ${selectedLocation?.address || ""}
-- Fecha: ${formatDate(selectedDate)}
-- Horario: ${periods[bookingDetails.period as keyof typeof periods] || bookingDetails.period}
-
-Información importante:
-• Llega 10 minutos antes de tu cita
-• Si necesitas cancelar o modificar tu cita, contacta con nosotros
-• Recuerda traer tu DNI y cualquier gafa o lentilla que uses actualmente
+- Centro: ${selectedLocation.name}
+- Dirección: ${selectedLocation.address}
+- Fecha preferida: ${formatDate(selectedDate)}
+- Franja preferida: ${periods[bookingDetails.period as keyof typeof periods] || bookingDetails.period}
 
 Si tienes alguna pregunta, no dudes en contactarnos:
-- Teléfono: ${bookingDetails.location === "centro" ? "953 22 00 00" : "953 27 00 00"}
-- Email: ${selectedLocation?.email}
-
-¡Te esperamos!
+- Teléfono: ${selectedLocation.phone}
+- Email: ${selectedLocation.email}
 
 Óptica Suárez
     `;
 
-    // Check if Resend is available (API key provided)
-    if (!resend) {
-      return { success: true };
-    }
-
     // Send email to Óptica Suárez
     const opticaEmailPayload = {
       from: "Óptica Suárez <no-reply@opticasuarezjaen.es>",
-      to: ["optica@lorenzogm.com"],
-      subject: "Nueva cita reservada - Óptica Suárez",
+      to: [selectedLocation.email],
+      subject: "Nueva solicitud de cita - Óptica Suárez",
       text: opticaEmailContent.trim(),
     };
 
-    await resend.emails.send(opticaEmailPayload);
+    const result = await resend.emails.send(opticaEmailPayload);
+    if (result.error || !result.data) {
+      return {
+        success: false,
+        error: "No se ha podido enviar la solicitud. Contacta con la óptica.",
+      };
+    }
 
-    // Send confirmation email to customer
-    const customerEmailPayload = {
-      from: "Óptica Suárez <no-reply@opticasuarezjaen.es>",
-      to: [bookingDetails.email],
-      subject: "Confirmación de cita - Óptica Suárez",
-      text: customerEmailContent.trim(),
-    };
-
-    await resend.emails.send(customerEmailPayload);
+    if (bookingDetails.email) {
+      try {
+        await resend.emails.send({
+          from: "Óptica Suárez <no-reply@opticasuarezjaen.es>",
+          to: [bookingDetails.email],
+          subject: "Solicitud de cita recibida - Óptica Suárez",
+          text: customerEmailContent.trim(),
+        });
+      } catch {
+        // The shop has already received the request; avoid duplicate retries.
+      }
+    }
 
     return { success: true };
   } catch {
     return {
       success: false,
-      error: "Ha ocurrido un error al enviar los emails de confirmación.",
+      error: "No se ha podido enviar la solicitud. Contacta con la óptica.",
     };
   }
 }

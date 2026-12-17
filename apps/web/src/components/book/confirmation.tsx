@@ -45,6 +45,7 @@ export default function Confirmation() {
   const searchParams = useSearch({ from: "/cita/confirmacion" });
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
 
   const appointmentType = searchParams.type || "";
   const location = searchParams.location || "";
@@ -68,6 +69,7 @@ export default function Confirmation() {
 
   const handleConfirmBooking = async () => {
     setIsSubmitting(true);
+    setSubmitError(false);
     try {
       const result = await submitBooking({
         data: {
@@ -84,9 +86,11 @@ export default function Confirmation() {
       });
       if (result.success) {
         setIsSubmitted(true);
+      } else {
+        setSubmitError(true);
       }
     } catch {
-      // Error handled silently — UI shows default state
+      setSubmitError(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -112,11 +116,12 @@ export default function Confirmation() {
             </svg>
           </div>
           <Text as="h2" className="mb-4 text-gray-900" variant="heading-3">
-            ¡Cita confirmada!
+            ¡Solicitud enviada!
           </Text>
           <Text className="mb-6" colour="light" variant="body-md">
-            Tu cita ha sido reservada exitosamente. Recibirás un email de
-            confirmación en breve.
+            La fecha y la franja elegidas están sujetas a disponibilidad.
+            Contactaremos contigo por teléfono, WhatsApp o email para concretar
+            y confirmar la cita exacta.
           </Text>
           <Button href="/" variant="primary">
             Volver al inicio
@@ -168,10 +173,10 @@ export default function Confirmation() {
           <ProgressIndicator currentStep={5} totalSteps={5} />
           <div className="mt-4 text-center">
             <Text as="h2" className="text-gray-900" variant="heading-3">
-              Confirmar cita
+              Revisar solicitud
             </Text>
             <Text className="mt-2" colour="light" variant="body-md">
-              Revisa los detalles de tu cita antes de confirmar
+              Revisa los detalles antes de enviar tu solicitud
             </Text>
           </div>
         </div>
@@ -179,7 +184,7 @@ export default function Confirmation() {
         {/* Booking Summary */}
         <div className="mx-auto max-w-2xl rounded-lg border bg-white p-6 shadow-sm">
           <h3 className="mb-6 font-semibold text-gray-900 text-lg">
-            Resumen de la cita
+            Resumen de la solicitud
           </h3>
 
           <div className="space-y-4">
@@ -219,7 +224,9 @@ export default function Confirmation() {
 
             {/* Date and Time */}
             <div className="border-gray-200 border-b pb-4">
-              <h4 className="mb-2 font-medium text-gray-900">Fecha y hora</h4>
+              <h4 className="mb-2 font-medium text-gray-900">
+                Fecha y franja preferidas
+              </h4>
               {selectedDate && (
                 <p className="text-gray-700">{formatDate(selectedDate)}</p>
               )}
@@ -258,27 +265,39 @@ export default function Confirmation() {
             <h4 className="mb-2 font-medium text-blue-900">
               Información importante
             </h4>
-            <ul className="space-y-1 text-blue-800 text-sm">
-              <li>
-                • Recibirás un email de confirmación tras realizar la reserva
-              </li>
-              <li>
-                • Si necesitas cancelar o modificar tu cita, contacta con
-                nosotros
-              </li>
-              <li>• Llega 10 minutos antes de tu cita</li>
-            </ul>
+            <p className="text-blue-800 text-sm">
+              La fecha y la franja elegidas están sujetas a disponibilidad y no
+              son una cita confirmada. Te contactaremos por teléfono, WhatsApp o
+              email para concretar y confirmar la cita exacta.
+            </p>
           </div>
+          {submitError && (
+            <p className="mt-4 text-red-700 text-sm" role="alert">
+              No se ha podido enviar la solicitud. Inténtalo de nuevo o contacta
+              con la óptica: Centro 953 223 180 o Bulevar 953 093 062.
+            </p>
+          )}
         </div>
 
         {/* Action Buttons */}
         <div className="mt-8 flex items-center justify-between">
-          <Button
-            href={`/cita/contacto?type=${appointmentType}&location=${location}&date=${dateParam}&period=${period}&name=${name}&age=${age}&phone=${phone}${email ? `&email=${email}` : ""}&observations=${observations}`}
-            variant="secondary"
+          <Link
+            className="inline-flex h-10 items-center justify-center rounded-md bg-blue-100 px-4 py-2 font-medium text-blue-900 text-sm hover:bg-blue-100/80"
+            search={{
+              type: appointmentType,
+              location,
+              date: dateParam || "",
+              period,
+              name,
+              age,
+              phone,
+              email,
+              observations,
+            }}
+            to="/cita/contacto"
           >
             Volver
-          </Button>
+          </Link>
           <Button
             className={isSubmitting ? "cursor-not-allowed opacity-50" : ""}
             disabled={isSubmitting}
@@ -306,10 +325,10 @@ export default function Confirmation() {
                     fill="currentColor"
                   />
                 </svg>
-                Confirmando...
+                Enviando...
               </span>
             ) : (
-              "Confirmar cita"
+              "Enviar solicitud"
             )}
           </Button>
         </div>

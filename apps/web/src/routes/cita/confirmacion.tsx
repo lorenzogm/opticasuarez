@@ -28,10 +28,10 @@ export const Route = createFileRoute("/cita/confirmacion")({
   }),
   head: () => ({
     meta: [
-      { title: "Confirmar Cita - Óptica Suárez" },
+      { title: "Solicitud de cita - Óptica Suárez" },
       {
         name: "description",
-        content: "Revisa y confirma los detalles de tu cita en Óptica Suárez.",
+        content: "Revisa y envía tu solicitud de cita en Óptica Suárez.",
       },
     ],
   }),

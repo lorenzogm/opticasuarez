@@ -19,11 +19,13 @@ export default function ContactDetails() {
   const dateParam = searchParams.date;
   const period = searchParams.period || "";
 
-  const [name, setName] = useState("");
-  const [age, setAge] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [observations, setObservations] = useState("");
+  const [name, setName] = useState(searchParams.name || "");
+  const [age, setAge] = useState(searchParams.age || "");
+  const [phone, setPhone] = useState(searchParams.phone || "");
+  const [email, setEmail] = useState(searchParams.email || "");
+  const [observations, setObservations] = useState(
+    searchParams.observations || ""
+  );
   const [nameError, setNameError] = useState("");
   const [ageError, setAgeError] = useState("");
   const [phoneError, setPhoneError] = useState("");
@@ -194,7 +196,7 @@ export default function ContactDetails() {
               Datos de contacto
             </h2>
             <p className="mt-2 text-gray-600">
-              Introduce tus datos para confirmar la cita
+              Introduce tus datos para solicitar la cita
             </p>
           </div>
         </div>
@@ -202,7 +204,7 @@ export default function ContactDetails() {
         {/* Appointment Summary */}
         <div className="mb-8 rounded-lg border border-blue-200 bg-blue-50 p-4">
           <h3 className="mb-2 font-semibold text-blue-900">
-            Resumen de tu cita
+            Resumen de tu solicitud
           </h3>
           <div className="text-blue-800 text-sm">
             <p>
