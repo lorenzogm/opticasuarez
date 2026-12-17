@@ -10,6 +10,11 @@ const footerLinks = [
   { label: "Pedir cita", to: "/cita" },
 ] as const;
 
+const locationPagePaths: Record<string, string> = {
+  "Óptica Bulevar": "/bulevar",
+  "Óptica Centro": "/centro",
+};
+
 export default function SiteFooter() {
   const currentYear = new Date().getFullYear();
 
@@ -42,7 +47,18 @@ export default function SiteFooter() {
 
           {contactContent.locations.locations.map((location) => (
             <section aria-label={location.name} key={location.name}>
-              <p className="font-semibold text-xl">{location.name}</p>
+              <p className="font-semibold text-xl">
+                {locationPagePaths[location.name] ? (
+                  <a
+                    className="hover:text-gray-200"
+                    href={locationPagePaths[location.name]}
+                  >
+                    {location.name}
+                  </a>
+                ) : (
+                  location.name
+                )}
+              </p>
               <address className="mt-4 not-italic">
                 <p className="text-gray-300 text-sm">
                   <a

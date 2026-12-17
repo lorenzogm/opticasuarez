@@ -25,6 +25,11 @@ interface LocationsProps {
   locations: LocationItem[];
 }
 
+const locationPagePaths: Record<string, string> = {
+  "Óptica Bulevar": "/bulevar",
+  "Óptica Centro": "/centro",
+};
+
 export default function Locations({ title, locations }: LocationsProps) {
   return (
     <section className="bg-gray-50 px-4 py-16 sm:px-6">
@@ -66,7 +71,16 @@ export default function Locations({ title, locations }: LocationsProps) {
                 >
                   {/* Location Name */}
                   <h3 className="mb-6 text-center font-bold text-3xl text-blue-900 uppercase">
-                    {location.name}
+                    {locationPagePaths[location.name] ? (
+                      <a
+                        className="hover:text-blue-600"
+                        href={locationPagePaths[location.name]}
+                      >
+                        {location.name}
+                      </a>
+                    ) : (
+                      location.name
+                    )}
                   </h3>
 
                   <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
