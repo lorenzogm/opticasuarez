@@ -162,6 +162,11 @@ export default function DateTimeSelection() {
                 }
               </span>
             </p>
+            <p className="mt-2 text-gray-600">
+              El día y la franja son preferencias sujetas a disponibilidad, no
+              una cita confirmada. Te contactaremos por teléfono, WhatsApp o
+              email para concretar y confirmar la cita exacta.
+            </p>
           </div>
         </div>
 
@@ -169,7 +174,7 @@ export default function DateTimeSelection() {
           {/* Date Selection - Calendar View */}
           <div>
             <h3 className="mb-4 font-semibold text-gray-900 text-lg">
-              Fechas disponibles
+              Fecha preferida
             </h3>
             <div className="rounded-lg border border-gray-200 bg-white p-4">
               {/* Calendar Header */}
@@ -226,7 +231,7 @@ export default function DateTimeSelection() {
                   </div>
                   <div className="flex items-center gap-1">
                     <div className="h-3 w-3 rounded border border-gray-200 bg-white" />
-                    <span>Disponible</span>
+                    <span>Seleccionable</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <div className="h-3 w-3 rounded bg-gray-100" />

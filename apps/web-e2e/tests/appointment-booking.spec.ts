@@ -81,6 +81,9 @@ test.describe("Appointment Booking", () => {
     // Verify schedule page renders
     await expect(page).toHaveURL(/cita\/horario/);
     await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible();
+    await expect(
+      page.getByText(/preferencias sujetas a disponibilidad/)
+    ).toBeVisible();
   });
 
   // TC-APPT-05
@@ -245,7 +248,7 @@ test.describe("Appointment Booking", () => {
     // Verify confirmation page
     await expect(page).toHaveURL(/cita\/confirmacion/);
     await expect(
-      page.getByRole("heading", { name: /Confirmar cita/i })
+      page.getByRole("heading", { name: /Revisar solicitud/i })
     ).toBeVisible();
 
     // Verify booking summary has key sections
@@ -253,7 +256,7 @@ test.describe("Appointment Booking", () => {
     await expect(
       page.getByRole("heading", { name: "Centro", exact: true })
     ).toBeVisible();
-    await expect(page.getByText(/Fecha y hora/i)).toBeVisible();
+    await expect(page.getByText(/Fecha y franja preferidas/i)).toBeVisible();
     await expect(page.getByText(/Datos de contacto/i)).toBeVisible();
 
     // Verify contact data appears
@@ -263,7 +266,8 @@ test.describe("Appointment Booking", () => {
 
     // Verify confirm button is visible
     await expect(
-      page.getByRole("button", { name: /Confirmar cita/i })
+      page.getByRole("button", { name: /Enviar solicitud/i })
     ).toBeVisible();
+    await expect(page.getByText(/no son una cita confirmada/i)).toBeVisible();
   });
 });
