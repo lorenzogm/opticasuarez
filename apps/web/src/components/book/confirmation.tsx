@@ -281,12 +281,23 @@ export default function Confirmation() {
 
         {/* Action Buttons */}
         <div className="mt-8 flex items-center justify-between">
-          <Button
-            href={`/cita/contacto?${new URLSearchParams({ type: appointmentType, location, date: dateParam || "", period, name, age, phone, email, observations }).toString()}`}
-            variant="secondary"
+          <Link
+            className="inline-flex h-10 items-center justify-center rounded-md bg-blue-100 px-4 py-2 font-medium text-blue-900 text-sm hover:bg-blue-100/80"
+            search={{
+              type: appointmentType,
+              location,
+              date: dateParam || "",
+              period,
+              name,
+              age,
+              phone,
+              email,
+              observations,
+            }}
+            to="/cita/contacto"
           >
             Volver
-          </Button>
+          </Link>
           <Button
             className={isSubmitting ? "cursor-not-allowed opacity-50" : ""}
             disabled={isSubmitting}

@@ -269,5 +269,13 @@ test.describe("Appointment Booking", () => {
       page.getByRole("button", { name: /Enviar solicitud/i })
     ).toBeVisible();
     await expect(page.getByText(/no son una cita confirmada/i)).toBeVisible();
+
+    await page.getByRole("link", { name: "Volver", exact: true }).click();
+    await expect(page.getByLabel(/Nombre completo/i)).toHaveValue(
+      "Test Usuario"
+    );
+    await expect(page.getByLabel(/Teléfono móvil/i)).toHaveValue("612345678");
+    await expect(page.getByLabel(/Edad del paciente/i)).toHaveValue("35");
+    await expect(page.getByLabel(/Email/i)).toHaveValue("test@example.com");
   });
 });
