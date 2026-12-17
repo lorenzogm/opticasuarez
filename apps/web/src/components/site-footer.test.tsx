@@ -12,6 +12,12 @@ describe("SiteFooter", () => {
 
     expect(screen.getByRole("region", { name: "Óptica Bulevar" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Óptica Centro" })).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Óptica Bulevar" }).getAttribute("href")
+    ).toBe("/bulevar");
+    expect(
+      screen.getByRole("link", { name: "Óptica Centro" }).getAttribute("href")
+    ).toBe("/centro");
 
     expect(
       screen.getByRole("link", { name: "953-093-062" }).getAttribute("href")
