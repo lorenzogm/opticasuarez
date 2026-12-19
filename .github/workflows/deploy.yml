@@ -68,12 +68,12 @@ jobs:
             echo "No changes in infra/vercel/web/"
           fi
 
-          if git diff --name-only HEAD~1 -- apps/web/ apps/web-e2e/ | grep -q .; then
+          if git diff --name-only HEAD~1 -- apps/web/ apps/web-e2e/ .github/workflows/deploy.yml | grep -q .; then
             echo "app-changed=true" >> $GITHUB_OUTPUT
-            echo "Changes detected in apps/web/ or apps/web-e2e/"
+            echo "Changes detected in web app, E2E tests, or deploy workflow"
           else
             echo "app-changed=false" >> $GITHUB_OUTPUT
-            echo "No changes in apps/web/ or apps/web-e2e/"
+            echo "No changes in web app, E2E tests, or deploy workflow"
           fi
 
   # ---------------------------------------------------------------------------
