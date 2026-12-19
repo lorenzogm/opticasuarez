@@ -1,16 +1,15 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// Mock Resend module — use a class so `new Resend(...)` works
-vi.mock("resend", () => {
-  const mockSend = vi.fn().mockResolvedValue({ data: { id: "mock-id" } });
-  class MockResend {
+const { mockSend } = vi.hoisted(() => ({ mockSend: vi.fn() }));
+
+vi.mock("resend", () => ({
+  Resend: class {
     emails = { send: mockSend };
-  }
-  return { Resend: MockResend };
-});
+  },
+}));
 
 describe("sendBookingEmails", () => {
-  const validBooking = {
+  const booking = {
     appointmentType: "refraction-exam",
     location: "centro",
     date: "2026-04-01T10:00:00.000Z",
@@ -22,145 +21,105 @@ describe("sendBookingEmails", () => {
     observations: "Primera visita",
   };
 
-  describe("without RESEND_API_KEY", () => {
-    beforeEach(() => {
-      vi.resetModules();
-      process.env.RESEND_API_KEY = "";
-    });
-
-    it("should succeed gracefully without API key", async () => {
-      const { sendBookingEmails } = await import(
-        "../actions/send-booking-emails"
-      );
-      const result = await sendBookingEmails(validBooking);
-      expect(result.success).toBe(true);
-    });
-
-    it("should not throw when API key is missing", async () => {
-      const { sendBookingEmails } = await import(
-        "../actions/send-booking-emails"
-      );
-      await expect(sendBookingEmails(validBooking)).resolves.not.toThrow();
-    });
+  beforeEach(() => {
+    vi.resetModules();
+    mockSend.mockReset();
+    mockSend.mockResolvedValue({ data: { id: "mock-id" }, error: null });
+    vi.stubEnv("RESEND_API_KEY", "re_test_123");
   });
 
-  describe("with RESEND_API_KEY", () => {
-    beforeEach(() => {
-      vi.resetModules();
-      process.env.RESEND_API_KEY = "re_test_123";
-    });
+  afterEach(() => vi.unstubAllEnvs());
 
-    it("should send two emails on success", async () => {
+  it.each([
+    ["centro", "centro@opticasuarezjaen.es"],
+    ["bulevar", "bulevar@opticasuarezjaen.es"],
+  ])(
+    "sends the request to %s and a receipt to the customer",
+    async (location, recipient) => {
       const { sendBookingEmails } = await import(
         "../actions/send-booking-emails"
       );
+      const result = await sendBookingEmails({ ...booking, location });
 
-      const result = await sendBookingEmails(validBooking);
       expect(result.success).toBe(true);
-    });
-
-    it("should return error object on API failure", async () => {
-      vi.doMock("resend", () => {
-        class FailingResend {
-          emails = {
-            send: vi.fn().mockRejectedValue(new Error("API error")),
-          };
-        }
-        return { Resend: FailingResend };
-      });
-
-      const { sendBookingEmails } = await import(
-        "../actions/send-booking-emails"
+      expect(mockSend).toHaveBeenCalledTimes(2);
+      expect(mockSend).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({
+          to: [recipient],
+          subject: "Nueva solicitud de cita - Óptica Suárez",
+          text: expect.stringContaining(
+            "pendiente de disponibilidad y confirmación"
+          ),
+        })
       );
-      const result = await sendBookingEmails(validBooking);
-      expect(result.success).toBe(false);
-      expect(result.error).toBeDefined();
-    });
+      expect(mockSend).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({
+          to: [booking.email],
+          text: expect.stringContaining("no son una cita confirmada"),
+        })
+      );
+      expect(mockSend.mock.calls[0][0].text).toContain(booking.phone);
+      expect(mockSend.mock.calls[0][0].text).toContain(booking.observations);
+    }
+  );
+
+  it("fails without a configured API key", async () => {
+    vi.stubEnv("RESEND_API_KEY", "");
+    const { sendBookingEmails } = await import(
+      "../actions/send-booking-emails"
+    );
+    expect((await sendBookingEmails(booking)).success).toBe(false);
+    expect(mockSend).not.toHaveBeenCalled();
   });
 
-  describe("appointment type mapping", () => {
-    beforeEach(() => {
-      vi.resetModules();
-      process.env.RESEND_API_KEY = "";
-    });
-
-    it("should handle all appointment types without error", async () => {
-      const { sendBookingEmails } = await import(
-        "../actions/send-booking-emails"
-      );
-      const types = [
-        "phone-consultation",
-        "refraction-exam",
-        "visual-efficiency-eval",
-        "child-exam",
-        "contact-lens",
-        "sports-vision",
-      ];
-
-      for (const type of types) {
-        const result = await sendBookingEmails({
-          ...validBooking,
-          appointmentType: type,
-        });
-        expect(result.success).toBe(true);
-      }
-    });
-
-    it("should handle both location options", async () => {
-      const { sendBookingEmails } = await import(
-        "../actions/send-booking-emails"
-      );
-
-      for (const location of ["centro", "bulevar"]) {
-        const result = await sendBookingEmails({
-          ...validBooking,
-          location,
-        });
-        expect(result.success).toBe(true);
-      }
-    });
-
-    it("should handle both period options", async () => {
-      const { sendBookingEmails } = await import(
-        "../actions/send-booking-emails"
-      );
-
-      for (const period of ["morning", "afternoon"]) {
-        const result = await sendBookingEmails({
-          ...validBooking,
-          period,
-        });
-        expect(result.success).toBe(true);
-      }
-    });
+  it("rejects an unknown location", async () => {
+    const { sendBookingEmails } = await import(
+      "../actions/send-booking-emails"
+    );
+    expect(
+      (await sendBookingEmails({ ...booking, location: "unknown" })).success
+    ).toBe(false);
+    expect(mockSend).not.toHaveBeenCalled();
   });
 
-  describe("edge cases", () => {
-    beforeEach(() => {
-      vi.resetModules();
-      process.env.RESEND_API_KEY = "";
-    });
-
-    it("should handle empty observations", async () => {
+  it.each(["response", "exception"])(
+    "fails when the shop notification returns an %s error",
+    async (failure) => {
+      if (failure === "response") {
+        mockSend.mockResolvedValueOnce({
+          data: null,
+          error: { message: "Failed" },
+        });
+      } else {
+        mockSend.mockRejectedValueOnce(new Error("Failed"));
+      }
       const { sendBookingEmails } = await import(
         "../actions/send-booking-emails"
       );
-      const result = await sendBookingEmails({
-        ...validBooking,
-        observations: "",
-      });
-      expect(result.success).toBe(true);
-    });
+      expect((await sendBookingEmails(booking)).success).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
+    }
+  );
 
-    it("should handle unknown location gracefully", async () => {
-      const { sendBookingEmails } = await import(
-        "../actions/send-booking-emails"
-      );
-      const result = await sendBookingEmails({
-        ...validBooking,
-        location: "unknown-location",
-      });
-      expect(result.success).toBe(true);
-    });
+  it("does not ask for a retry if the customer receipt fails after delivery", async () => {
+    mockSend.mockResolvedValueOnce({ data: { id: "shop-id" }, error: null });
+    mockSend.mockRejectedValueOnce(new Error("Receipt failed"));
+    const { sendBookingEmails } = await import(
+      "../actions/send-booking-emails"
+    );
+    expect((await sendBookingEmails(booking)).success).toBe(true);
+    expect(mockSend).toHaveBeenCalledTimes(2);
+  });
+
+  it("sends only the shop notification when no customer email is supplied", async () => {
+    const { sendBookingEmails } = await import(
+      "../actions/send-booking-emails"
+    );
+    expect((await sendBookingEmails({ ...booking, email: "" })).success).toBe(
+      true
+    );
+    expect(mockSend).toHaveBeenCalledTimes(1);
   });
 });
