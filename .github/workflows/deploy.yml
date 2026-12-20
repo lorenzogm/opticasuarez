@@ -359,21 +359,23 @@ jobs:
 
       - name: Resolve Vercel project ID
         run: |
-          if [ -n "$VERCEL_PROJECT_ID" ]; then
-            echo "Using Vercel project ID from Terraform"
-            exit 0
-          fi
-
           if [ "$VERCEL_TARGET" = "preview" ]; then
-            PROJECT_ID="$PREVIEW_VERCEL_PROJECT_ID"
+            PROJECT_ID="${VERCEL_PROJECT_ID:-$PREVIEW_VERCEL_PROJECT_ID}"
           else
             TEAM_PARAM=""
             if [ -n "$VERCEL_ORG_ID" ]; then
               TEAM_PARAM="?teamId=$VERCEL_ORG_ID"
             fi
-            PROJECT_ID=$(curl -sf --oauth2-bearer "$VERCEL_TOKEN" \
-              "https://api.vercel.com/v9/projects/opticasuarez-web-prod${TEAM_PARAM}" |
-              jq -r '.id // empty')
+            if ! PROJECT_ID=$(curl -fsS --oauth2-bearer "$VERCEL_TOKEN" \
+              "https://api.vercel.com/v4/aliases/opticasuarezjaen.es${TEAM_PARAM}" |
+              jq -er '.projectId | select(type == "string" and test("^prj_[A-Za-z0-9]+$"))'); then
+              echo "::error::Failed to look up the production domain in Vercel"
+              exit 1
+            fi
+            if [ -n "$VERCEL_PROJECT_ID" ] && [ "$VERCEL_PROJECT_ID" != "$PROJECT_ID" ]; then
+              echo "::error::Terraform project does not match the production domain's project"
+              exit 1
+            fi
           fi
 
           if [ -z "$PROJECT_ID" ]; then
