@@ -65,13 +65,10 @@ export default function HeroCarousel({
   const currentImage = images[current - 1] || images[0];
 
   return (
-    <section
-      className="relative w-full overflow-hidden"
-      style={{ aspectRatio: "16/9" }}
-    >
+    <section className="relative mt-16 w-full overflow-hidden bg-gray-900 sm:aspect-video">
       <div className="absolute inset-0">
         <Carousel
-          className="h-full w-full"
+          className="h-full w-full [&>div]:h-full"
           opts={{
             align: "start",
             loop: true,
@@ -98,16 +95,16 @@ export default function HeroCarousel({
           {/* Navigation Arrows - Custom styled */}
           {images.length > 1 && (
             <>
-              <CarouselPrevious className="-translate-y-1/2 absolute top-1/2 left-4 z-30 h-12 w-12 border-white/30 bg-white/20 text-white backdrop-blur-sm hover:bg-white/30 hover:text-white" />
-              <CarouselNext className="-translate-y-1/2 absolute top-1/2 right-4 z-30 h-12 w-12 border-white/30 bg-white/20 text-white backdrop-blur-sm hover:bg-white/30 hover:text-white" />
+              <CarouselPrevious className="sm:-translate-y-1/2 absolute top-auto bottom-4 left-4 z-30 h-12 w-12 translate-y-0 border-white/30 bg-white/20 text-white backdrop-blur-sm hover:bg-white/30 hover:text-white sm:top-1/2 sm:bottom-auto" />
+              <CarouselNext className="sm:-translate-y-1/2 absolute top-auto right-4 bottom-4 z-30 h-12 w-12 translate-y-0 border-white/30 bg-white/20 text-white backdrop-blur-sm hover:bg-white/30 hover:text-white sm:top-1/2 sm:bottom-auto" />
             </>
           )}
         </Carousel>
       </div>
 
       {/* Content Overlay */}
-      <div className="pointer-events-none absolute inset-0 z-20 flex h-full items-center justify-center">
-        <div className="container pointer-events-auto mx-auto max-w-6xl px-4 text-center text-white">
+      <div className="pointer-events-none relative z-20 flex items-center justify-center bg-black/40 py-8 pb-24 sm:absolute sm:inset-0 sm:h-full sm:py-0">
+        <div className="container pointer-events-auto mx-auto max-w-6xl px-4 text-center text-white sm:px-20">
           <div className="animate-fade-in-up">
             <h1 className="mb-2 font-bold text-2xl uppercase tracking-wide drop-shadow-lg sm:text-4xl md:text-5xl lg:text-6xl">
               {currentImage.title}
@@ -126,24 +123,40 @@ export default function HeroCarousel({
                 {cta}
               </Link>
             )}
+            <div className="mt-4 flex flex-wrap justify-center gap-2 sm:hidden">
+              <a
+                className="flex min-h-11 items-center rounded-lg bg-white px-3 py-2 font-semibold text-blue-900 text-sm"
+                href="tel:+34953093062"
+              >
+                Llamar Bulevar: 953-093-062
+              </a>
+              <a
+                className="flex min-h-11 items-center rounded-lg bg-white px-3 py-2 font-semibold text-blue-900 text-sm"
+                href="tel:+34953223180"
+              >
+                Llamar Centro: 953-223-180
+              </a>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Slide Indicators */}
       {images.length > 1 && (
-        <div className="-translate-x-1/2 absolute bottom-8 left-1/2 z-20 flex space-x-2">
+        <div className="-translate-x-1/2 absolute bottom-4 left-1/2 z-30 flex">
           {images.map((_, index) => (
             <button
               aria-label={`Go to slide ${index + 1}`}
-              className={`h-3 w-3 rounded-full transition-all duration-300 ${
-                index === current - 1
-                  ? "bg-white"
-                  : "bg-white bg-opacity-50 hover:bg-opacity-75"
-              }`}
+              className="flex h-12 w-12 items-center justify-center"
               key={index}
               onClick={() => api?.scrollTo(index)}
-            />
+            >
+              <span
+                className={`h-3 w-3 rounded-full transition-all duration-300 ${
+                  index === current - 1 ? "bg-white" : "bg-white/50"
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}
