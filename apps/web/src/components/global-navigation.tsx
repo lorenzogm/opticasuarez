@@ -58,7 +58,7 @@ export default function GlobalNavigation({
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden items-center space-x-8 md:flex">
+          <div className="hidden items-center md:flex lg:space-x-4">
             <Link
               className="px-3 py-2 font-medium text-gray-700 text-sm transition-colors duration-200 hover:text-blue-600"
               to="/"
@@ -217,6 +217,12 @@ export default function GlobalNavigation({
             >
               Contacto
             </Link>
+            <Link
+              className="rounded-lg bg-blue-600 px-3 py-2 font-semibold text-sm text-white hover:bg-blue-700"
+              to="/cita"
+            >
+              Pedir cita
+            </Link>
 
             {/* WhatsApp Icon */}
             <a
@@ -249,9 +255,16 @@ export default function GlobalNavigation({
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden">
+          <div className="flex items-center gap-2 md:hidden">
+            <Link
+              className="rounded-lg bg-blue-600 px-3 py-2 font-semibold text-sm text-white hover:bg-blue-700"
+              onClick={closeMenu}
+              to="/cita"
+            >
+              Pedir cita
+            </Link>
             <button
-              aria-expanded="false"
+              aria-expanded={isMenuOpen}
               className="inline-flex items-center justify-center rounded-md p-2 text-gray-700 hover:bg-gray-100 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset"
               onClick={toggleMenu}
             >
