@@ -4,6 +4,8 @@ import { submitBooking } from "~/actions/submit-booking";
 import Confirmation from "./confirmation";
 
 vi.mock("@tanstack/react-router", () => ({
+  useLocation: ({ select }: { select: (location: unknown) => unknown }) =>
+    select({ state: { bookingPrivacyConsent: true } }),
   useSearch: () => ({
     type: "refraction-exam",
     location: "centro",

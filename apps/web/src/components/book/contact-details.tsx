@@ -1,5 +1,6 @@
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
+import PrivacyConsentField from "~/components/privacy-consent-field";
 import ProgressIndicator from "~/components/progress-indicator";
 
 const appointmentTypes = {
@@ -30,6 +31,7 @@ export default function ContactDetails() {
   const [ageError, setAgeError] = useState("");
   const [phoneError, setPhoneError] = useState("");
   const [emailError, setEmailError] = useState("");
+  const [privacyConsent, setPrivacyConsent] = useState(false);
 
   const selectedDate = dateParam ? new Date(dateParam) : null;
 
@@ -135,9 +137,19 @@ export default function ContactDetails() {
     const isPhoneValid = validatePhone(phone);
     const isEmailValid = validateEmail(email);
 
-    if (isNameValid && isAgeValid && isPhoneValid && isEmailValid) {
+    if (
+      isNameValid &&
+      isAgeValid &&
+      isPhoneValid &&
+      isEmailValid &&
+      privacyConsent
+    ) {
       navigate({
         to: "/cita/confirmacion",
+        state: (previous) => ({
+          ...previous,
+          bookingPrivacyConsent: true,
+        }),
         search: {
           type: appointmentType,
           location,
@@ -161,7 +173,8 @@ export default function ContactDetails() {
     !nameError &&
     !ageError &&
     !phoneError &&
-    !emailError;
+    !emailError &&
+    privacyConsent;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -357,6 +370,12 @@ export default function ContactDetails() {
                   value={observations}
                 />
               </div>
+              <PrivacyConsentField
+                checked={privacyConsent}
+                id="booking-privacy-consent"
+                name="privacyConsent"
+                onChange={setPrivacyConsent}
+              />
             </div>
           </form>
         </div>

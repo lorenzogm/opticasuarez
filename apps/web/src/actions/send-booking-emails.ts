@@ -10,6 +10,7 @@ interface BookingDetails {
   phone: string;
   email: string;
   observations: string;
+  privacyConsent: true;
 }
 
 // Initialize Resend only if API key is available (avoids build errors)
@@ -97,6 +98,7 @@ Datos del cliente:
 - Teléfono: ${bookingDetails.phone}
 - Email: ${bookingDetails.email}
 ${bookingDetails.observations ? `- Observaciones: ${bookingDetails.observations}` : ""}
+- Consentimiento para el tratamiento de datos: aceptado
 
 Solicitud realizada el: ${new Date().toLocaleString("es-ES")}
     `;

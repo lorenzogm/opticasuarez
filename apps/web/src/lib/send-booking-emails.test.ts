@@ -19,6 +19,7 @@ describe("sendBookingEmails", () => {
     phone: "612345678",
     email: "juan@example.com",
     observations: "Primera visita",
+    privacyConsent: true as const,
   };
 
   beforeEach(() => {
@@ -62,6 +63,9 @@ describe("sendBookingEmails", () => {
       );
       expect(mockSend.mock.calls[0][0].text).toContain(booking.phone);
       expect(mockSend.mock.calls[0][0].text).toContain(booking.observations);
+      expect(mockSend.mock.calls[0][0].text).toContain(
+        "Consentimiento para el tratamiento de datos: aceptado"
+      );
     }
   );
 
