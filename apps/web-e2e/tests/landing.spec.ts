@@ -22,6 +22,73 @@ test.describe("Landing Page", () => {
     ).toBeVisible();
   });
 
+  test("mobile hero keeps its content and touch controls separate", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    const hero = page.locator("section").filter({ has: page.locator("h1") });
+    const heading = hero.locator("h1");
+    const subtitle = hero.locator("h1 + p");
+    const cta = hero.getByRole("link", { name: /servicios/i });
+    const header = page.locator("header");
+    const controls = hero.getByRole("button");
+
+    await expect(heading).toBeVisible();
+    await expect(subtitle).toBeVisible();
+    await expect(cta).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Pedir cita" }).first()
+    ).toHaveAttribute("href", "/cita");
+    await expect(
+      hero.getByRole("link", { name: /Llamar Bulevar/ })
+    ).toHaveAttribute("href", "tel:+34953093062");
+    await expect(
+      hero.getByRole("link", { name: /Llamar Centro/ })
+    ).toHaveAttribute("href", "tel:+34953223180");
+
+    const headerBox = await header.boundingBox();
+    const contentBoxes = await Promise.all(
+      [
+        heading,
+        subtitle,
+        cta,
+        hero.getByRole("link", { name: /Llamar Bulevar/ }),
+        hero.getByRole("link", { name: /Llamar Centro/ }),
+      ].map((element) => element.boundingBox())
+    );
+    if (!headerBox || contentBoxes.some((box) => !box)) {
+      throw new Error("Mobile hero content is missing");
+    }
+    for (const box of contentBoxes) {
+      if (!box) {
+        throw new Error("Mobile hero content is missing");
+      }
+      expect(box.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height);
+      expect(box.y + box.height).toBeLessThanOrEqual(844);
+    }
+    await expect(controls).toHaveCount(5);
+    for (const control of await controls.all()) {
+      const box = await control.boundingBox();
+      if (!box) {
+        throw new Error("Carousel control is missing");
+      }
+      expect(box.width).toBeGreaterThanOrEqual(24);
+      expect(box.height).toBeGreaterThanOrEqual(24);
+      for (const content of contentBoxes) {
+        if (!content) {
+          throw new Error("Mobile hero content is missing");
+        }
+        expect(
+          box.x + box.width <= content.x ||
+            content.x + content.width <= box.x ||
+            box.y + box.height <= content.y ||
+            content.y + content.height <= box.y
+        ).toBe(true);
+      }
+    }
+  });
+
   // TC-LAND-03
   test("services grid shows service cards", async ({ page }) => {
     await expect(

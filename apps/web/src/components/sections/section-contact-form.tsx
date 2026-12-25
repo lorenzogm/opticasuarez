@@ -106,6 +106,14 @@ export default function SectionContactForm({ section }: { section: any }) {
             {section.submitButton || "Enviar mensaje"}
           </button>
 
+          <p className="text-center text-gray-600 text-sm">
+            Al enviar se abrirá tu aplicación de correo para que puedas enviar
+            el mensaje. Consulta nuestra{" "}
+            <a className="text-blue-700 underline" href="/privacidad">
+              política de privacidad
+            </a>
+            .
+          </p>
           {section.privacy && (
             <p className="text-center text-gray-500 text-xs">
               {section.privacy}
