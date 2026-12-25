@@ -2,7 +2,7 @@
 title: "Avisos legales, privacidad y consentimiento de cookies"
 type: "feature"
 created: "2026-12-21"
-status: "ready-for-dev"
+status: "in-progress"
 baseline_commit: "7f34899"
 context: []
 ---
