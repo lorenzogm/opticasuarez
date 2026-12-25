@@ -14,6 +14,9 @@ const domain =
 const staticRoutes = [
   "/",
   "/contacto",
+  "/aviso-legal",
+  "/privacidad",
+  "/cookies",
   "/blog",
   "/tests",
   "/test-daltonismo",
