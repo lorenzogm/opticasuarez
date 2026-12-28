@@ -1,4 +1,4 @@
-import { Link, useSearch } from "@tanstack/react-router";
+import { Link, useLocation, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { submitBooking } from "~/actions/submit-booking";
 import { Button } from "~/components/button";
@@ -43,6 +43,15 @@ const periods = {
 
 export default function Confirmation() {
   const searchParams = useSearch({ from: "/cita/confirmacion" });
+  const locationState = useLocation({
+    select: (location) => location.state,
+  });
+  const privacyConsent =
+    (
+      locationState as unknown as {
+        bookingPrivacyConsent?: boolean;
+      }
+    ).bookingPrivacyConsent === true;
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(false);
@@ -82,6 +91,7 @@ export default function Confirmation() {
           phone,
           email,
           observations,
+          privacyConsent,
         },
       });
       if (result.success) {
@@ -279,6 +289,12 @@ export default function Confirmation() {
           )}
         </div>
 
+        {!privacyConsent && (
+          <p className="mt-4 text-red-700 text-sm" role="alert">
+            Para enviar esta solicitud, vuelve a los datos de contacto y marca
+            la casilla de privacidad.
+          </p>
+        )}
         {/* Action Buttons */}
         <div className="mt-8 flex items-center justify-between">
           <Link
@@ -300,7 +316,7 @@ export default function Confirmation() {
           </Link>
           <Button
             className={isSubmitting ? "cursor-not-allowed opacity-50" : ""}
-            disabled={isSubmitting}
+            disabled={isSubmitting || !privacyConsent}
             onClick={handleConfirmBooking}
             variant="primary"
           >

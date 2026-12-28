@@ -64,6 +64,18 @@ describe("SiteFooter", () => {
         .getByRole("link", { name: "Test de daltonismo" })
         .getAttribute("href")
     ).toBe("/test-daltonismo");
+    expect(
+      screen.getByRole("link", { name: "Aviso legal" }).getAttribute("href")
+    ).toBe("/aviso-legal");
+    expect(
+      screen.getByRole("link", { name: "Privacidad" }).getAttribute("href")
+    ).toBe("/privacidad");
+    expect(
+      screen.getByRole("link", { name: "Cookies" }).getAttribute("href")
+    ).toBe("/cookies");
+    expect(
+      screen.getByRole("button", { name: "Configurar cookies" })
+    ).toBeTruthy();
 
     expect(
       screen.getByText(`© ${new Date().getFullYear()} Óptica Suárez`)

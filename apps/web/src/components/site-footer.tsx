@@ -1,4 +1,5 @@
 import contactContent from "~/content/contacto.json" with { type: "json" };
+import { requestCookieSettings } from "~/lib/cookie-consent";
 
 const footerLinks = [
   { label: "Inicio", to: "/" },
@@ -8,6 +9,9 @@ const footerLinks = [
   { label: "Tests visuales", to: "/tests" },
   { label: "Test de daltonismo", to: "/test-daltonismo" },
   { label: "Pedir cita", to: "/cita" },
+  { label: "Aviso legal", to: "/aviso-legal" },
+  { label: "Privacidad", to: "/privacidad" },
+  { label: "Cookies", to: "/cookies" },
 ] as const;
 
 const locationPagePaths: Record<string, string> = {
@@ -43,6 +47,13 @@ export default function SiteFooter() {
                 ))}
               </ul>
             </nav>
+            <button
+              className="text-left text-sm text-white underline hover:text-gray-200"
+              onClick={requestCookieSettings}
+              type="button"
+            >
+              Configurar cookies
+            </button>
           </section>
 
           {contactContent.locations.locations.map((location) => (

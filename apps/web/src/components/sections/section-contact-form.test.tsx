@@ -19,5 +19,10 @@ describe("SectionContactForm", () => {
         .getByRole("link", { name: /política de privacidad/i })
         .getAttribute("href")
     ).toBe("/privacidad");
+    const privacyConsent = screen.getByRole("checkbox", {
+      name: /he leído la información y consiento/i,
+    });
+    expect(privacyConsent.hasAttribute("required")).toBe(true);
+    expect(privacyConsent.hasAttribute("checked")).toBe(false);
   });
 });

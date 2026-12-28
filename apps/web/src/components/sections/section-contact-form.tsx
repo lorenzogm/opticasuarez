@@ -1,3 +1,4 @@
+import PrivacyConsentField from "~/components/privacy-consent-field";
 import { Text } from "~/components/text";
 
 // biome-ignore lint/suspicious/noExplicitAny: Sanity section data
@@ -99,6 +100,11 @@ export default function SectionContactForm({ section }: { section: any }) {
             />
           </div>
 
+          <PrivacyConsentField
+            id="contact-privacy-consent"
+            name="privacyConsent"
+          />
+
           <button
             className="w-full rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
             type="submit"
@@ -108,11 +114,7 @@ export default function SectionContactForm({ section }: { section: any }) {
 
           <p className="text-center text-gray-600 text-sm">
             Al enviar se abrirá tu aplicación de correo para que puedas enviar
-            el mensaje. Consulta nuestra{" "}
-            <a className="text-blue-700 underline" href="/privacidad">
-              política de privacidad
-            </a>
-            .
+            el mensaje.
           </p>
           {section.privacy && (
             <p className="text-center text-gray-500 text-xs">

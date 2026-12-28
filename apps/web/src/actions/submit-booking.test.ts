@@ -1,48 +1,8 @@
 import { describe, expect, it } from "vitest";
-
-// Test the validation logic from submit-booking.ts without needing createServerFn
-// The validator is inlined in the createServerFn call, so we replicate the exact rules here
-
-interface BookingInput {
-  appointmentType: string;
-  location: string;
-  date: string;
-  period: string;
-  name: string;
-  age: string;
-  phone: string;
-  email: string;
-  observations: string;
-}
-
-function validateBookingInput(data: Partial<BookingInput>) {
-  if (
-    !(
-      data.name?.trim() &&
-      data.phone?.trim() &&
-      data.date?.trim() &&
-      data.appointmentType?.trim() &&
-      data.location?.trim() &&
-      data.period?.trim()
-    )
-  ) {
-    throw new Error("Faltan campos obligatorios");
-  }
-  if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
-    throw new Error("Email no válido");
-  }
-  return {
-    appointmentType: (data.appointmentType || "").trim().slice(0, 200),
-    location: (data.location || "").trim().slice(0, 200),
-    date: (data.date || "").trim().slice(0, 50),
-    period: (data.period || "").trim().slice(0, 200),
-    name: (data.name || "").trim().slice(0, 200),
-    age: (data.age || "").trim().slice(0, 10),
-    phone: (data.phone || "").trim().slice(0, 30),
-    email: (data.email || "").trim().slice(0, 200),
-    observations: (data.observations || "").trim().slice(0, 2000),
-  };
-}
+import {
+  type BookingInput,
+  validateBookingInput,
+} from "~/lib/booking-validation";
 
 const validInput: BookingInput = {
   appointmentType: "refraction-exam",
@@ -54,13 +14,23 @@ const validInput: BookingInput = {
   phone: "612345678",
   email: "juan@example.com",
   observations: "Primera visita",
+  privacyConsent: true,
 };
 
 describe("Booking Input Validation", () => {
   describe("required fields", () => {
     it("should accept valid complete input", () => {
-      expect(() => validateBookingInput(validInput)).not.toThrow();
+      expect(validateBookingInput(validInput).privacyConsent).toBe(true);
     });
+
+    it.each([undefined, false])(
+      "should reject a missing or unchecked privacy confirmation (%s)",
+      (privacyConsent) => {
+        expect(() =>
+          validateBookingInput({ ...validInput, privacyConsent })
+        ).toThrow("Es necesario aceptar la política de privacidad");
+      }
+    );
 
     it("should reject missing name", () => {
       expect(() => validateBookingInput({ ...validInput, name: "" })).toThrow(

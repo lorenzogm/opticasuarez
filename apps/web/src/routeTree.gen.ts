@@ -14,12 +14,15 @@ import { Route as TestVisionCercaRouteImport } from './routes/test-vision-cerca'
 import { Route as TestLecturaRouteImport } from './routes/test-lectura'
 import { Route as TestForiasRouteImport } from './routes/test-forias'
 import { Route as TestDaltonismoRouteImport } from './routes/test-daltonismo'
+import { Route as PrivacidadRouteImport } from './routes/privacidad'
+import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as CitaRouteImport } from './routes/cita'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CentroRouteImport } from './routes/centro'
 import { Route as CarritoRouteImport } from './routes/carrito'
 import { Route as BulevarRouteImport } from './routes/bulevar'
 import { Route as BlogRouteImport } from './routes/blog'
+import { Route as AvisoLegalRouteImport } from './routes/aviso-legal'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as TiendaIndexRouteImport } from './routes/tienda/index'
@@ -62,6 +65,16 @@ const TestDaltonismoRoute = TestDaltonismoRouteImport.update({
   path: '/test-daltonismo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacidadRoute = PrivacidadRouteImport.update({
+  id: '/privacidad',
+  path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CitaRoute = CitaRouteImport.update({
   id: '/cita',
   path: '/cita',
@@ -90,6 +103,11 @@ const BulevarRoute = BulevarRouteImport.update({
 const BlogRoute = BlogRouteImport.update({
   id: '/blog',
   path: '/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AvisoLegalRoute = AvisoLegalRouteImport.update({
+  id: '/aviso-legal',
+  path: '/aviso-legal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SplatRoute = SplatRouteImport.update({
@@ -176,12 +194,15 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/aviso-legal': typeof AvisoLegalRoute
   '/blog': typeof BlogRouteWithChildren
   '/bulevar': typeof BulevarRoute
   '/carrito': typeof CarritoRoute
   '/centro': typeof CentroRoute
   '/checkout': typeof CheckoutRouteWithChildren
   '/cita': typeof CitaRouteWithChildren
+  '/cookies': typeof CookiesRoute
+  '/privacidad': typeof PrivacidadRoute
   '/test-daltonismo': typeof TestDaltonismoRoute
   '/test-forias': typeof TestForiasRoute
   '/test-lectura': typeof TestLecturaRoute
@@ -205,9 +226,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/aviso-legal': typeof AvisoLegalRoute
   '/bulevar': typeof BulevarRoute
   '/carrito': typeof CarritoRoute
   '/centro': typeof CentroRoute
+  '/cookies': typeof CookiesRoute
+  '/privacidad': typeof PrivacidadRoute
   '/test-daltonismo': typeof TestDaltonismoRoute
   '/test-forias': typeof TestForiasRoute
   '/test-lectura': typeof TestLecturaRoute
@@ -232,12 +256,15 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/aviso-legal': typeof AvisoLegalRoute
   '/blog': typeof BlogRouteWithChildren
   '/bulevar': typeof BulevarRoute
   '/carrito': typeof CarritoRoute
   '/centro': typeof CentroRoute
   '/checkout': typeof CheckoutRouteWithChildren
   '/cita': typeof CitaRouteWithChildren
+  '/cookies': typeof CookiesRoute
+  '/privacidad': typeof PrivacidadRoute
   '/test-daltonismo': typeof TestDaltonismoRoute
   '/test-forias': typeof TestForiasRoute
   '/test-lectura': typeof TestLecturaRoute
@@ -263,12 +290,15 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$'
+    | '/aviso-legal'
     | '/blog'
     | '/bulevar'
     | '/carrito'
     | '/centro'
     | '/checkout'
     | '/cita'
+    | '/cookies'
+    | '/privacidad'
     | '/test-daltonismo'
     | '/test-forias'
     | '/test-lectura'
@@ -292,9 +322,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$'
+    | '/aviso-legal'
     | '/bulevar'
     | '/carrito'
     | '/centro'
+    | '/cookies'
+    | '/privacidad'
     | '/test-daltonismo'
     | '/test-forias'
     | '/test-lectura'
@@ -318,12 +351,15 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/$'
+    | '/aviso-legal'
     | '/blog'
     | '/bulevar'
     | '/carrito'
     | '/centro'
     | '/checkout'
     | '/cita'
+    | '/cookies'
+    | '/privacidad'
     | '/test-daltonismo'
     | '/test-forias'
     | '/test-lectura'
@@ -348,12 +384,15 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
+  AvisoLegalRoute: typeof AvisoLegalRoute
   BlogRoute: typeof BlogRouteWithChildren
   BulevarRoute: typeof BulevarRoute
   CarritoRoute: typeof CarritoRoute
   CentroRoute: typeof CentroRoute
   CheckoutRoute: typeof CheckoutRouteWithChildren
   CitaRoute: typeof CitaRouteWithChildren
+  CookiesRoute: typeof CookiesRoute
+  PrivacidadRoute: typeof PrivacidadRoute
   TestDaltonismoRoute: typeof TestDaltonismoRoute
   TestForiasRoute: typeof TestForiasRoute
   TestLecturaRoute: typeof TestLecturaRoute
@@ -400,6 +439,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TestDaltonismoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacidad': {
+      id: '/privacidad'
+      path: '/privacidad'
+      fullPath: '/privacidad'
+      preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cita': {
       id: '/cita'
       path: '/cita'
@@ -440,6 +493,13 @@ declare module '@tanstack/react-router' {
       path: '/blog'
       fullPath: '/blog'
       preLoaderRoute: typeof BlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aviso-legal': {
+      id: '/aviso-legal'
+      path: '/aviso-legal'
+      fullPath: '/aviso-legal'
+      preLoaderRoute: typeof AvisoLegalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$': {
@@ -610,12 +670,15 @@ const CitaRouteWithChildren = CitaRoute._addFileChildren(CitaRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
+  AvisoLegalRoute: AvisoLegalRoute,
   BlogRoute: BlogRouteWithChildren,
   BulevarRoute: BulevarRoute,
   CarritoRoute: CarritoRoute,
   CentroRoute: CentroRoute,
   CheckoutRoute: CheckoutRouteWithChildren,
   CitaRoute: CitaRouteWithChildren,
+  CookiesRoute: CookiesRoute,
+  PrivacidadRoute: PrivacidadRoute,
   TestDaltonismoRoute: TestDaltonismoRoute,
   TestForiasRoute: TestForiasRoute,
   TestLecturaRoute: TestLecturaRoute,

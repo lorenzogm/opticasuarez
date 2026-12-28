@@ -54,7 +54,9 @@ test.describe("Appointment Booking", () => {
     await centerOption.click();
 
     // Click continue to advance to schedule
-    await page.getByRole("button", { name: "Continuar" }).click();
+    const continueButton = page.getByRole("button", { name: "Continuar" });
+    await expect(continueButton).toBeEnabled();
+    await continueButton.click();
     await page.waitForLoadState("networkidle");
 
     // Verify navigation to schedule page
@@ -155,6 +157,11 @@ test.describe("Appointment Booking", () => {
     await expect(page.getByLabel(/Edad del paciente/i)).toBeVisible();
     await expect(page.getByLabel(/Email/i)).toBeVisible();
     await expect(page.getByLabel(/Observaciones/i)).toBeVisible();
+    const privacyConsent = page.getByRole("checkbox", {
+      name: /he leído la información y consiento/i,
+    });
+    await expect(privacyConsent).toHaveAttribute("required", "");
+    await expect(privacyConsent).not.toBeChecked();
   });
 
   // TC-APPT-07
@@ -241,8 +248,16 @@ test.describe("Appointment Booking", () => {
     await page.getByLabel(/Edad del paciente/i).fill("35");
     await page.getByLabel(/Email/i).fill("test@example.com");
 
+    const privacyConsent = page.getByRole("checkbox", {
+      name: /he leído la información y consiento/i,
+    });
+    const continueButton = page.getByRole("button", { name: "Continuar" });
+    await expect(continueButton).toBeDisabled();
+    await privacyConsent.check();
+
     // Click continue to confirmation
-    await page.getByRole("button", { name: "Continuar" }).click();
+    await expect(continueButton).toBeEnabled();
+    await continueButton.click();
     await page.waitForLoadState("networkidle");
 
     // Verify confirmation page

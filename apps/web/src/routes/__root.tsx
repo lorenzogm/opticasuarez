@@ -8,6 +8,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import CookieConsent from "~/components/cookie-consent";
 import FeatureFlagMenu from "~/components/feature-flag-menu";
 import GlobalNavigation from "~/components/global-navigation";
 import SiteFooter from "~/components/site-footer";
@@ -71,8 +72,6 @@ export const Route = createRootRoute({
         href: "/icon-512x512.png",
       },
       // Preconnect hints for third-party origins
-      { rel: "preconnect", href: "https://www.googletagmanager.com" },
-      { rel: "dns-prefetch", href: "https://www.googletagmanager.com" },
       { rel: "preconnect", href: "https://www.youtube.com" },
       { rel: "dns-prefetch", href: "https://www.youtube.com" },
       { rel: "preconnect", href: "https://i.ytimg.com" },
@@ -116,8 +115,6 @@ function NotFoundPage() {
   );
 }
 
-const GTM_CONTAINER_ID = "GTM-57936PD5";
-
 function RootComponent() {
   const loaderData = Route.useLoaderData() as
     // biome-ignore lint/suspicious/noExplicitAny: dynamic Sanity data
@@ -154,28 +151,8 @@ function RootDocument({
     <html lang="es">
       <head>
         <HeadContent />
-        {/* Google Tag Manager */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','${GTM_CONTAINER_ID}');`,
-          }}
-        />
       </head>
       <body>
-        {/* Google Tag Manager (noscript) */}
-        <noscript>
-          <iframe
-            height="0"
-            src={`https://www.googletagmanager.com/ns.html?id=${GTM_CONTAINER_ID}`}
-            style={{ display: "none", visibility: "hidden" }}
-            title="Google Tag Manager"
-            width="0"
-          />
-        </noscript>
         {isPreview && (
           <div className="flex items-center justify-center gap-4 bg-amber-500 px-4 py-2 font-medium text-sm text-white">
             <span>Modo vista previa — Estás viendo contenido en borrador</span>
@@ -191,6 +168,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <GlobalNavigation shopEnabled={shopEnabled} />
           {children}
           <SiteFooter />
+          <CookieConsent />
         </CartProvider>
         <Scripts />
         <FeatureFlagMenu featureFlags={featureFlags} />
